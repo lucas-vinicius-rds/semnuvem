@@ -1,4 +1,4 @@
-# LokalKit
+# SemNuvem
 
 Canivete suíço de mídia e documentos que roda **100% no navegador** — sem upload de arquivos, sem backend e compatível com hospedagem estática gratuita (Cloudflare Pages, Vercel, Netlify).
 

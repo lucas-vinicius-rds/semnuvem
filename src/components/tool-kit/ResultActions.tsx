@@ -14,7 +14,7 @@ interface ResultActionsProps {
 
 export function ResultActions({
   results,
-  zipFilename = "lokalkit-lote.zip",
+  zipFilename = "semnuvem-lote.zip",
   onClear,
 }: ResultActionsProps) {
   const [zipping, setZipping] = useState(false);

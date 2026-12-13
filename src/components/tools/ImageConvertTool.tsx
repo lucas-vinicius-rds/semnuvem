@@ -425,7 +425,7 @@ export function ImageConvertTool() {
       {completedResults.length > 0 && (
         <ResultActions
           results={completedResults}
-          zipFilename={`lokalkit-convertidas-${targetFormat}.zip`}
+          zipFilename={`semnuvem-convertidas-${targetFormat}.zip`}
           onClear={handleClear}
         />
       )}

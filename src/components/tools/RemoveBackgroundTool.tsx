@@ -505,7 +505,7 @@ export function RemoveBackgroundTool() {
       {completedResults.length > 0 && (
         <ResultActions
           results={completedResults}
-          zipFilename="lokalkit-sem-fundo.zip"
+          zipFilename="semnuvem-sem-fundo.zip"
           onClear={handleClear}
         />
       )}

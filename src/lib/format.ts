@@ -16,7 +16,7 @@ export function stripExtension(filename: string): string {
   return lastDot > 0 ? filename.slice(0, lastDot) : filename;
 }
 
-export function sanitizeFilename(name: string, fallback = "lokalkit-arquivo"): string {
+export function sanitizeFilename(name: string, fallback = "semnuvem-arquivo"): string {
   const cleaned = name
     .trim()
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, "-")

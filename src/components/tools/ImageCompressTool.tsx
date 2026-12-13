@@ -486,7 +486,7 @@ export function ImageCompressTool() {
       {completedResults.length > 0 && (
         <ResultActions
           results={completedResults}
-          zipFilename={isMemeMode ? "lokalkit-pixeladas.zip" : "lokalkit-comprimidas.zip"}
+          zipFilename={isMemeMode ? "semnuvem-pixeladas.zip" : "semnuvem-comprimidas.zip"}
           onClear={handleClear}
         />
       )}

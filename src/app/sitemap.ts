@@ -3,7 +3,7 @@ import { getActiveTools } from "@/registry/tools";
 
 export const dynamic = "force-static";
 
-const BASE_URL = "https://lokalkit.app";
+const BASE_URL = "https://semnuvem.com.br";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

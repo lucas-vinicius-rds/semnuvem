@@ -67,7 +67,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["juntar", "unir", "combinar", "merge", "pdf", "documentos", "contratos"],
     capabilities: ["Múltiplos PDFs", "Reordenação arrastável", "100% offline"],
     seo: {
-      metaTitle: "Juntar PDFs Online Grátis e 100% Local | LokalKit",
+      metaTitle: "Juntar PDFs Online Grátis e 100% Local | SemNuvem",
       metaDescription:
         "Combine múltiplos PDFs em um só arquivo direto no navegador, sem enviar seus documentos para nenhum servidor. Privacidade total e sem cadastro.",
       faq: [
@@ -115,7 +115,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
     capabilities: ["Miniaturas reais", "Girar e excluir", "Extrair intervalos"],
     seo: {
-      metaTitle: "Organizar, Girar e Dividir PDF 100% no Navegador | LokalKit",
+      metaTitle: "Organizar, Girar e Dividir PDF 100% no Navegador | SemNuvem",
       metaDescription:
         "Reordene, gire, remova ou extraia páginas específicas de um PDF com visualização de miniaturas e privacidade absoluta no navegador.",
       faq: [
@@ -160,7 +160,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
     capabilities: ["A4, Carta ou Original", "Margens e orientação", "Suporte a Ctrl+V"],
     seo: {
-      metaTitle: "Converter Imagens para PDF Localmente (JPG, PNG, WebP, HEIC) | LokalKit",
+      metaTitle: "Converter Imagens para PDF Localmente (JPG, PNG, WebP, HEIC) | SemNuvem",
       metaDescription:
         "Junte fotos e capturas de tela em um PDF organizado direto no navegador. Escolha ordem, formato A4/Carta, orientação e margens sem upload.",
       faq: [
@@ -203,7 +203,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
     capabilities: ["PDF → DOCX / Imagens", "PDF → TXT / MD / HTML", "Markdown → PDF"],
     seo: {
-      metaTitle: "Converter PDF para DOCX, Imagens, TXT e Markdown para PDF | LokalKit",
+      metaTitle: "Converter PDF para DOCX, Imagens, TXT e Markdown para PDF | SemNuvem",
       metaDescription:
         "Converta PDF para Word (.docx), PNG, JPG, WebP, TXT, Markdown ou HTML e gere PDFs profissionais a partir de Markdown 100% no navegador.",
       faq: [
@@ -244,7 +244,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
     capabilities: ["Entrada HEIC (iPhone)", "Conversão em lote", "Download .zip"],
     seo: {
-      metaTitle: "Conversor de Imagens em Lote (PNG, JPG, WebP, AVIF, HEIC) | LokalKit",
+      metaTitle: "Conversor de Imagens em Lote (PNG, JPG, WebP, AVIF, HEIC) | SemNuvem",
       metaDescription:
         "Converta fotos HEIC do iPhone, PNG, JPG, WebP e AVIF em lote direto no navegador com controle de qualidade e exportação em .zip.",
       faq: [
@@ -289,7 +289,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
     capabilities: ["Slider Antes / Depois", "Web Worker rápido", "Lote + .zip"],
     seo: {
-      metaTitle: "Comprimir Imagens Online com Comparador Antes/Depois | LokalKit",
+      metaTitle: "Comprimir Imagens Online com Comparador Antes/Depois | SemNuvem",
       metaDescription:
         "Reduza o tamanho de fotos JPG, PNG e WebP sem perder nitidez, comparando Antes e Depois lado a lado 100% no seu navegador.",
       faq: [
@@ -322,7 +322,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["remover fundo", "ia", "recortar", "png transparente", "background", "produto"],
     capabilities: ["Modelo local em cache", "Antes / Depois", "Transparente ou cor"],
     seo: {
-      metaTitle: "Removedor de Fundo com IA Grátis e 100% Local | LokalKit",
+      metaTitle: "Removedor de Fundo com IA Grátis e 100% Local | SemNuvem",
       metaDescription:
         "Remova o fundo de fotos de pessoas e produtos com IA rodando direto no seu navegador, sem enviar imagens para servidores e sem marca d'água.",
       faq: [
@@ -355,7 +355,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["video", "audio", "mp3", "gif", "cortar", "ffmpeg", "extrair audio"],
     capabilities: ["Extrair MP3", "Cortar trecho", "Vídeo → GIF"],
     seo: {
-      metaTitle: "Extrair MP3, Cortar Vídeo e Criar GIF no Navegador (FFmpeg) | LokalKit",
+      metaTitle: "Extrair MP3, Cortar Vídeo e Criar GIF no Navegador (FFmpeg) | SemNuvem",
       metaDescription:
         "Extraia MP3 de vídeos, corte trechos de áudio/vídeo e gere GIFs otimizados localmente usando FFmpeg em WebAssembly, sem upload.",
       faq: [
@@ -388,7 +388,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["transcrever", "whisper", "audio para texto", "whatsapp", "reuniao", "legenda", "srt"],
     capabilities: ["Whisper em Worker", "WhatsApp (.ogg)", "Exportar .TXT / .SRT"],
     seo: {
-      metaTitle: "Transcrever Áudio para Texto 100% Local com Whisper | LokalKit",
+      metaTitle: "Transcrever Áudio para Texto 100% Local com Whisper | SemNuvem",
       metaDescription:
         "Transcreva áudios do WhatsApp, MP3, WAV ou gravações de microfone direto no navegador usando Whisper local, com exportação em TXT e legenda SRT.",
       faq: [

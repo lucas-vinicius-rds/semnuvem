@@ -116,7 +116,7 @@ export function ImagesToPdfTool() {
   const [pageSize, setPageSize] = useState<PdfPageSizeOption>("a4");
   const [orientation, setOrientation] = useState<PdfOrientationOption>("auto");
   const [margin, setMargin] = useState<PdfMarginOption>("small");
-  const [outputName, setOutputName] = useState("lokalkit-imagens");
+  const [outputName, setOutputName] = useState("semnuvem-imagens");
   const [isBuilding, setIsBuilding] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -225,7 +225,7 @@ export function ImagesToPdfTool() {
         { pageSize, orientation, margin },
         (current, total) => setProgress(Math.round((current / total) * 100))
       );
-      const safeName = `${sanitizeFilename(outputName, "lokalkit-imagens")}.pdf`;
+      const safeName = `${sanitizeFilename(outputName, "semnuvem-imagens")}.pdf`;
       setResult({ blob, name: safeName });
     } catch (err) {
       setError(

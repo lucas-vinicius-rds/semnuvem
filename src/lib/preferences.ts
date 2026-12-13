@@ -36,7 +36,8 @@ export interface UserPreferences {
   };
 }
 
-export const PREFERENCES_STORAGE_KEY = "lokalkit:prefs:v1";
+export const PREFERENCES_STORAGE_KEY = "semnuvem:prefs:v1";
+const LEGACY_PREFERENCES_STORAGE_KEY = "lokalkit:prefs:v1";
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   version: 1,
@@ -216,7 +217,9 @@ export function loadPreferences(): UserPreferences {
     return DEFAULT_PREFERENCES;
   }
   try {
-    const raw = window.localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(PREFERENCES_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_PREFERENCES_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFERENCES;
     return sanitizePreferences(JSON.parse(raw));
   } catch {

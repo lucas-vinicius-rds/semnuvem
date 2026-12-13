@@ -267,8 +267,8 @@ export async function renderMarkdownToPdf(
 ): Promise<Blob> {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setCreator("LokalKit");
-  pdfDoc.setProducer("LokalKit Markdown to PDF");
+  pdfDoc.setCreator("SemNuvem");
+  pdfDoc.setProducer("SemNuvem Markdown to PDF");
 
   const bodyUseSerif = options.font === "times" || options.font === "editorial";
   const bodyUseMono = options.font === "courier";

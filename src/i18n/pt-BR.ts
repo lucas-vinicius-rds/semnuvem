@@ -1,6 +1,6 @@
 export const ptBR = {
   brand: {
-    name: "LokalKit",
+    name: "SemNuvem",
     tagline: "Canivete suíço de mídia e documentos — 100% no seu navegador.",
     privacyPromise:
       "Seus contratos, documentos e fotos nunca saem do seu dispositivo.",
@@ -62,7 +62,7 @@ export const ptBR = {
     faqTitle: "Perguntas frequentes",
   },
   preferences: {
-    title: "Personalizar LokalKit",
+    title: "Personalizar SemNuvem",
     subtitle: "Suas escolhas ficam salvas neste navegador entre sessões.",
     savedNotice: "Salvo automaticamente neste dispositivo",
     themeLabel: "Tema",

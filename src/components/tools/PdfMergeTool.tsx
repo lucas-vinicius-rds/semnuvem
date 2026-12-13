@@ -39,7 +39,7 @@ export function PdfMergeTool() {
 
   const [items, setItems] = useState<PdfQueueEntry[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [outputName, setOutputName] = useState("lokalkit-unido");
+  const [outputName, setOutputName] = useState("semnuvem-unido");
   const [isMerging, setIsMerging] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -198,7 +198,7 @@ export function PdfMergeTool() {
         validItems.map((i) => i.file),
         (current, total) => setProgress(Math.round((current / total) * 100))
       );
-      const safeName = `${sanitizeFilename(outputName, "lokalkit-unido")}.pdf`;
+      const safeName = `${sanitizeFilename(outputName, "semnuvem-unido")}.pdf`;
       setResult({ blob, name: safeName, totalPages });
     } catch (err) {
       setError(

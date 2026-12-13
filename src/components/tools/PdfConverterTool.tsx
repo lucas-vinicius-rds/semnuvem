@@ -51,14 +51,14 @@ const PDF_TARGETS: { id: PdfConvertTarget; label: string; desc: string; badge?: 
   { id: "html", label: "HTML", desc: "Página web limpa" },
 ];
 
-const SAMPLE_MARKDOWN = `# Relatório do Projeto — LokalKit
+const SAMPLE_MARKDOWN = `# Relatório do Projeto — SemNuvem
 
 Documento gerado **100% no navegador** a partir de *Markdown*, com tipografia vetorial selecionável e privacidade total.
 
 ## Principais Diferenciais
 
 - **Privacidade absoluta:** nenhum arquivo é enviado para servidores externos.
-- **Recursos suportados:** títulos, *itálico*, **negrito**, \`código inline\` e [links clicáveis](https://lokalkit.app).
+- **Recursos suportados:** títulos, *itálico*, **negrito**, \`código inline\` e [links clicáveis](https://semnuvem.com.br).
 - **Alta produtividade:** exportação rápida em A4 ou Carta com numeração de páginas.
 
 > "Seus contratos, documentos e fotos nunca saem do seu dispositivo."

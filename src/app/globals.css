@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
- * LokalKit Design Tokens — Hybrid Minimalist + Persistent Personalization
+ * SemNuvem Design Tokens — Hybrid Minimalist + Persistent Personalization
  * ============================================================================ */
 
 :root {

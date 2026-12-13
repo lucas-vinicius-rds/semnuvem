@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://lokalkit.app/sitemap.xml",
+    sitemap: "https://semnuvem.com.br/sitemap.xml",
   };
 }

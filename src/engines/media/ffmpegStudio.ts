@@ -32,7 +32,7 @@ async function loadFfmpegScript(): Promise<FfmpegWasmGlobal> {
 
   await new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
-      'script[data-lokalkit-ffmpeg="true"]'
+      'script[data-semnuvem-ffmpeg="true"]'
     );
     if (existing) {
       if (win.FFmpegWASM?.FFmpeg) {
@@ -49,7 +49,7 @@ async function loadFfmpegScript(): Promise<FfmpegWasmGlobal> {
     const script = document.createElement("script");
     script.src = "/ffmpeg/ffmpeg.js";
     script.async = true;
-    script.dataset.lokalkitFfmpeg = "true";
+    script.dataset.semnuvemFfmpeg = "true";
     script.onload = () => resolve();
     script.onerror = () => reject(new Error("Falha ao carregar o script local do FFmpeg."));
     document.head.appendChild(script);

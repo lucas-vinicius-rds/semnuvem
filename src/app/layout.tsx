@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://lokalkit.app"),
+  metadataBase: new URL("https://semnuvem.com.br"),
   title: {
     default: `${ptBR.brand.name} — Canivete Suíço de PDFs e Imagens 100% no Navegador`,
     template: `%s | ${ptBR.brand.name}`,

@@ -1334,7 +1334,7 @@ export async function convertPdfToDocx(
     }
 
     const doc = new Document({
-      creator: "LokalKit",
+      creator: "SemNuvem",
       sections: [
         {
           properties: {
@@ -1551,7 +1551,7 @@ export async function convertPdfToDocx(
   }
 
   const doc = new Document({
-    creator: "LokalKit",
+    creator: "SemNuvem",
     sections: [
       {
         properties: {
