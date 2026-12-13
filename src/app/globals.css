@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * LokalKit Design Tokens — Hybrid Minimalist + Persistent Personalization
+ * ============================================================================ */
+
+:root {
+  --bg: #fafafa;
+  --bg-subtle: #f4f4f5;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-elevated: #ffffff;
+  --header-bg: rgba(250, 250, 250, 0.84);
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --fg: #18181b;
+  --fg-muted: #52525b;
+  --fg-subtle: #71717a;
+
+  /* Default accent (indigo) */
+  --accent: #4f46e5;
+  --accent-rgb: 79 70 229;
+  --accent-fg: #ffffff;
+
+  /* Tool-scoped accent (inherits global accent unless hybrid category overrides) */
+  --tool-accent: var(--accent);
+  --tool-accent-rgb: var(--accent-rgb);
+
+  /* Radii (balanced default) */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+
+  /* Density (comfortable default) */
+  --card-pad: 1.25rem;
+  --grid-gap: 1rem;
+  --section-gap: 2.5rem;
+}
+
+.dark {
+  --bg: #09090b;
+  --bg-subtle: #141418;
+  --surface: #111114;
+  --surface-solid: #111114;
+  --surface-elevated: #18181c;
+  --header-bg: rgba(9, 9, 11, 0.84);
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --fg: #fafafa;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #71717a;
+
+  --accent: #818cf8;
+  --accent-rgb: 129 140 248;
+  --accent-fg: #09090b;
+}
+
+/* Accent presets */
+html[data-accent="indigo"] {
+  --accent: #4f46e5;
+  --accent-rgb: 79 70 229;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent="indigo"] {
+  --accent: #818cf8;
+  --accent-rgb: 129 140 248;
+  --accent-fg: #09090b;
+}
+
+html[data-accent="emerald"] {
+  --accent: #059669;
+  --accent-rgb: 5 150 105;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent="emerald"] {
+  --accent: #34d399;
+  --accent-rgb: 52 211 153;
+  --accent-fg: #052e16;
+}
+
+html[data-accent="cyan"] {
+  --accent: #0284c7;
+  --accent-rgb: 2 132 199;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent="cyan"] {
+  --accent: #38bdf8;
+  --accent-rgb: 56 189 248;
+  --accent-fg: #082f49;
+}
+
+html[data-accent="rose"] {
+  --accent: #e11d48;
+  --accent-rgb: 225 29 72;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent="rose"] {
+  --accent: #fb7185;
+  --accent-rgb: 251 113 133;
+  --accent-fg: #4c0519;
+}
+
+html[data-accent="amber"] {
+  --accent: #d97706;
+  --accent-rgb: 217 119 6;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent="amber"] {
+  --accent: #fbbf24;
+  --accent-rgb: 251 191 36;
+  --accent-fg: #451a03;
+}
+
+html[data-accent="mono"] {
+  --accent: #18181b;
+  --accent-rgb: 24 24 27;
+  --accent-fg: #ffffff;
+}
+html.dark[data-accent="mono"] {
+  --accent: #f4f4f5;
+  --accent-rgb: 244 244 245;
+  --accent-fg: #09090b;
+}
+
+/* Hybrid mode: per-category accent overrides */
+html[data-accent-mode="category"] [data-category="pdf"] {
+  --tool-accent: #e11d48;
+  --tool-accent-rgb: 225 29 72;
+}
+html.dark[data-accent-mode="category"] [data-category="pdf"] {
+  --tool-accent: #fb7185;
+  --tool-accent-rgb: 251 113 133;
+}
+
+html[data-accent-mode="category"] [data-category="imagem"] {
+  --tool-accent: #0284c7;
+  --tool-accent-rgb: 2 132 199;
+}
+html.dark[data-accent-mode="category"] [data-category="imagem"] {
+  --tool-accent: #38bdf8;
+  --tool-accent-rgb: 56 189 248;
+}
+
+html[data-accent-mode="category"] [data-category="midia"] {
+  --tool-accent: #d97706;
+  --tool-accent-rgb: 217 119 6;
+}
+html.dark[data-accent-mode="category"] [data-category="midia"] {
+  --tool-accent: #fbbf24;
+  --tool-accent-rgb: 251 191 36;
+}
+
+html[data-accent-mode="category"] [data-category="ia"] {
+  --tool-accent: #7c3aed;
+  --tool-accent-rgb: 124 58 237;
+}
+html.dark[data-accent-mode="category"] [data-category="ia"] {
+  --tool-accent: #a78bfa;
+  --tool-accent-rgb: 167 139 250;
+}
+
+/* Tinted surface option */
+html[data-surface="tinted"] {
+  --bg: color-mix(in srgb, #fafafa 96%, var(--accent) 4%);
+  --bg-subtle: color-mix(in srgb, #f4f4f5 93%, var(--accent) 7%);
+  --surface-elevated: color-mix(in srgb, #ffffff 98%, var(--accent) 2%);
+}
+html.dark[data-surface="tinted"] {
+  --bg: color-mix(in srgb, #09090b 95%, var(--accent) 5%);
+  --bg-subtle: color-mix(in srgb, #141418 92%, var(--accent) 8%);
+  --surface-elevated: color-mix(in srgb, #18181c 95%, var(--accent) 5%);
+}
+
+/* Corner radius personalization */
+html[data-radius="sharp"] {
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+}
+html[data-radius="rounded"] {
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+}
+
+/* Density personalization */
+html[data-density="compact"] {
+  --card-pad: 0.875rem;
+  --grid-gap: 0.75rem;
+  --section-gap: 1.75rem;
+}
+
+/* Reduced motion */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Subtle glassmorphism surfaces when a local wallpaper is active */
+html[data-has-wallpaper="true"] {
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-elevated: rgba(255, 255, 255, 0.8);
+  --bg-subtle: rgba(244, 244, 245, 0.78);
+  --header-bg: rgba(250, 250, 250, 0.72);
+}
+html.dark[data-has-wallpaper="true"] {
+  --surface: rgba(17, 17, 20, 0.8);
+  --surface-elevated: rgba(24, 24, 28, 0.78);
+  --bg-subtle: rgba(20, 20, 24, 0.74);
+  --header-bg: rgba(9, 9, 11, 0.72);
+}
+html[data-has-wallpaper="true"] [class*="bg-[var(--surface-elevated)]"],
+html[data-has-wallpaper="true"] [class*="bg-[var(--surface)]"] {
+  backdrop-filter: blur(12px);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle checkerboard for transparent PNG previews */
+.checkerboard-bg {
+  background-image:
+    linear-gradient(45deg, rgba(128, 128, 128, 0.14) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(128, 128, 128, 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.14) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.14) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
