@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --ignore-scripts"
+  "installCommand": "npm install --ignore-scripts",
+  "rewrites": [
+    {
+      "source": "/google5e33506c98a83b90.html",
+      "destination": "/google5e33506c98a83b90/"
+    }
+  ]
 }
