@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { PREFERENCES_INIT_SCRIPT } from "@/lib/preferences";
 import { PreferencesProvider } from "@/components/preferences/PreferencesProvider";
@@ -72,6 +73,7 @@ export default function RootLayout({
           <SiteFooter />
           <AppearanceDrawer />
         </PreferencesProvider>
+        <Analytics />
       </body>
     </html>
   );
