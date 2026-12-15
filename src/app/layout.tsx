@@ -9,6 +9,7 @@ import { AppearanceDrawer } from "@/components/preferences/AppearanceDrawer";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ptBR } from "@/i18n/pt-BR";
+import { SITE_URL } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://semnuvem.com.br"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${ptBR.brand.name} — Canivete Suíço de PDFs e Imagens 100% no Navegador`,
     template: `%s | ${ptBR.brand.name}`,

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { getToolById, type ToolId } from "@/registry/tools";
 
+/** Base public URL of the site, configurable via NEXT_PUBLIC_SITE_URL. */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://semnuvem.vercel.app"
+).replace(/\/+$/, "");
+
 export function buildToolMetadata(toolId: ToolId): Metadata {
   const tool = getToolById(toolId);
   if (!tool) {
