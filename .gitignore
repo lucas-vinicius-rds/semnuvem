@@ -11,11 +11,16 @@
 /public/workers/
 /public/ffmpeg/
 
+# env files
+.env
+.env.*
+!.env.example
+
 # misc
 .DS_Store
+Thumbs.db
 *.pem
-npm-debug.log*
-.env*.local
+*.log
 .vercel
 *.tsbuildinfo
 next-env.d.ts

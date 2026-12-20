@@ -1,42 +1,93 @@
 # SemNuvem
 
-Canivete suíço de mídia e documentos que roda **100% no navegador** — sem upload de arquivos, sem backend e compatível com hospedagem estática gratuita (Cloudflare Pages, Vercel, Netlify).
+Ferramentas de PDF, imagem, áudio, vídeo e IA que rodam direto no navegador — sem upload de arquivos, sem backend e sem conta.
 
-## Ferramentas Ativas (Fases 1 e 2)
+**Demo:** [semnuvem.vercel.app](https://semnuvem.vercel.app)
 
-- **Juntar PDFs** (`/pdf/juntar`) — combinar múltiplos PDFs com reordenação e miniaturas expansíveis das páginas.
-- **Organizar e Dividir PDF** (`/pdf/organizar`) — miniaturas locais via Web Worker (`pdfjs-dist`), girar, reordenar, excluir, extrair páginas e renomeação opcional.
-- **Imagens para PDF** (`/pdf/imagens-para-pdf`) — converter JPG, PNG, WebP e HEIC em PDF com prévia ao vivo da folha, rotação 90°, orientação e margens.
-- **Conversor de PDF & Markdown** (`/pdf/converter`) — converter PDF para DOCX (Word), PNG, JPG, WebP, TXT, Markdown ou HTML, e gerar PDFs vetoriais a partir de Markdown.
-- **Conversor de Imagens em Lote** (`/imagem/converter`) — conversão entre PNG, JPG, WebP, AVIF e entrada HEIC (iPhone) com seletor de cores HSV e `.zip`.
-- **Compressor Inteligente** (`/imagem/comprimir`) — compressão via Web Worker com comparador **Antes / Depois** e modo **Pixelado (`144p`)**.
-- **Removedor de Fundo com IA** (`/ia/remover-fundo`) — `@imgly/background-removal` local com cache do modelo, comparador Antes/Depois e fundo transparente ou cor sólida.
-- **Áudio e Vídeo (MP3, Corte e GIF)** (`/midia/audio-video`) — `FFmpeg.wasm` single-threaded local (sem exigir COOP/COEP) para extrair MP3, cortar trechos e gerar GIFs otimizados.
-- **Transcrição Local de Áudio** (`/ia/transcrever`) — Whisper (`@huggingface/transformers`) em Web Worker dedicado com suporte a `.ogg`/WhatsApp, microfone local e exportação `.txt`/`.srt`.
+![Tela inicial do SemNuvem](docs/home.png)
 
-## Personalização Persistente
+## Por que existe
 
-O painel **Personalizar** (header ou `Ctrl + ,`) salva localmente no navegador (`localStorage` + script anti-FOUC):
-- Tema (Claro, Escuro, Sistema)
-- Modo de cores (Híbrido por categoria ou Cor única personalizada)
-- Superfície (Minimalista puro ou Matiz suave)
+Precisar juntar dois PDFs, converter uma foto do iPhone ou transcrever um áudio do WhatsApp não deveria exigir mandar arquivo pessoal para um servidor aleatório. Todo o processamento aqui acontece localmente usando JavaScript, Web Workers e WebAssembly.
+
+Depois que o app e os recursos de cada ferramenta são carregados uma vez, ele continua funcionando offline como PWA.
+
+## O que dá para fazer
+
+**PDF**
+- **Juntar PDFs** (`/pdf/juntar`) — combina vários arquivos com reordenação e miniaturas das páginas.
+- **Organizar e Dividir** (`/pdf/organizar`) — gira, reordena, remove ou extrai páginas com miniaturas renderizadas em Web Worker.
+- **Imagens para PDF** (`/pdf/imagens-para-pdf`) — gera PDF a partir de JPG, PNG, WebP e HEIC, com prévia da página, orientação, rotação e margens.
+- **Conversor de PDF & Markdown** (`/pdf/converter`) — converte PDF para DOCX, PNG, JPG, WebP, TXT, Markdown ou HTML, e gera PDF vetorial a partir de Markdown.
+
+**Imagem**
+- **Conversor em Lote** (`/imagem/converter`) — converte entre PNG, JPG, WebP e AVIF (aceita HEIC de entrada), com escolha de cor de fundo e download em `.zip`.
+- **Compressor** (`/imagem/comprimir`) — comprime imagens em Web Worker com comparador antes/depois e opção de modo pixelado (`144p`).
+
+**Áudio e Vídeo**
+- **Áudio e Vídeo** (`/midia/audio-video`) — usa `FFmpeg.wasm` single-threaded (sem depender de headers COOP/COEP) para extrair MP3, cortar trechos e gerar GIFs.
+
+**IA local**
+- **Removedor de Fundo** (`/ia/remover-fundo`) — roda localmente via `@imgly/background-removal`, com comparador antes/depois e opção de fundo transparente ou cor sólida.
+- **Transcrição de Áudio** (`/ia/transcrever`) — Whisper (`@huggingface/transformers`) em Web Worker dedicado, com suporte a `.ogg`/WhatsApp, gravação pelo microfone e exportação em `.txt` ou `.srt`.
+
+## Telas
+
+| Removedor de Fundo com IA | Modo claro e personalização |
+| :---: | :---: |
+| ![Removedor de Fundo com IA](docs/tool-ai.png) | ![Modo claro e painel Personalizar](docs/customize-light.png) |
+
+## Offline e PWA
+
+- Instalável no computador ou celular pelo navegador.
+- Service Worker com cache separado para o app, os arquivos de mídia (FFmpeg) e os modelos de IA.
+- Controle de cache pela própria interface para ver quanto espaço está em uso e limpar quando quiser.
+- Página dedicada para uso sem conexão (`/offline`).
+
+## Personalização
+
+Pelo menu de aparência no header (ou `Ctrl + ,`), tudo fica salvo no próprio navegador:
+- Tema claro, escuro ou do sistema
+- Cor por categoria ou cor única personalizada
 - Densidade, arredondamento de cantos e redução de animações
-- Ferramentas fixadas na Home e padrões de qualidade/formato de imagem
+- Papel de parede local (salvo em IndexedDB)
+- Ferramentas fixadas na página inicial e formato/qualidade padrão de imagem
 
-## Scripts
+## Stack
+
+- Next.js 16 (exportação estática), React 19, TypeScript e Tailwind CSS 4
+- `pdf-lib`, `pdfjs-dist` e `docx`
+- `browser-image-compression`, `heic2any` e `jszip`
+- `FFmpeg.wasm` (`@ffmpeg/ffmpeg` / `@ffmpeg/core`)
+- `@imgly/background-removal` e `@huggingface/transformers` (Whisper)
+
+## Rodando localmente
+
+Requer Node.js.
 
 ```bash
-npm run dev          # Servidor de desenvolvimento
-npm run lint         # ESLint (flat config Next.js + TypeScript)
-npm run typecheck    # Verificação TypeScript
-npm test             # Suíte unitária e de motores (tests/unit.test.mjs)
-npm run build        # Exportação estática completa em ./out
-npm run test:export  # Verifica HTML, workers, PWA manifest/SW e assets em ./out
+git clone https://github.com/lucas-vinicius-rds/semnuvem.git
+cd semnuvem
+npm install
+npm run dev
 ```
 
-## Como adicionar uma nova ferramenta
+No `postinstall`, `dev` e `build`, o script `scripts/copy-workers.mjs` copia os workers do `pdfjs-dist` e os arquivos do `FFmpeg.wasm` para `public/` (essas pastas ficam fora do Git).
 
-1. Cadastre o metadado da ferramenta em `src/registry/tools.ts`.
-2. Crie o motor isolado com `import()` dinâmico em `src/engines/<categoria>/`.
-3. Crie o componente usando o Esqueleto Único (`ToolShell`, `DropzoneArea`, `ProcessingQueue`, `ResultActions`) em `src/components/tools/`.
-4. Exporte a página em `src/app/<categoria>/<slug>/page.tsx` usando `buildToolMetadata(toolId)`.
+### Scripts
+
+```bash
+npm run dev          # Desenvolvimento local
+npm run lint         # ESLint
+npm run typecheck    # Verificação de tipos com TypeScript
+npm test             # Testes unitários e dos motores
+npm run build        # Exportação estática em ./out
+npm run test:export  # Valida HTML, workers, manifest/SW e assets em ./out
+```
+
+## Adicionando uma nova ferramenta
+
+1. Registre os metadados em `src/registry/tools.ts`.
+2. Implemente o motor isolado (com `import()` dinâmico) em `src/engines/<categoria>/`.
+3. Crie a interface usando `ToolShell`, `DropzoneArea`, `ProcessingQueue` e `ResultActions` em `src/components/tools/`.
+4. Exporte a rota em `src/app/<categoria>/<slug>/page.tsx` usando `buildToolMetadata(toolId)`.
