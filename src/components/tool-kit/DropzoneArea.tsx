@@ -5,6 +5,44 @@ import { AlertCircle, ClipboardPaste, Plus, UploadCloud } from "lucide-react";
 import { ptBR } from "@/i18n/pt-BR";
 import { getFileExtension } from "@/lib/format";
 
+const MIME_TO_EXTENSIONS: Record<string, string[]> = {
+  "application/pdf": [".pdf"],
+  "text/markdown": [".md", ".markdown"],
+  "text/x-markdown": [".md", ".markdown"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/png": [".png"],
+  "image/webp": [".webp"],
+  "image/avif": [".avif"],
+  "image/heic": [".heic", ".heif"],
+  "image/heif": [".heic", ".heif"],
+  "image/heic-sequence": [".heic", ".heif"],
+  "image/heif-sequence": [".heic", ".heif"],
+  "video/mp4": [".mp4"],
+  "video/webm": [".webm"],
+  "video/quicktime": [".mov"],
+  "video/x-matroska": [".mkv"],
+  "audio/mpeg": [".mp3"],
+  "audio/mp3": [".mp3"],
+  "audio/wav": [".wav"],
+  "audio/x-wav": [".wav"],
+  "audio/wave": [".wav"],
+  "audio/ogg": [".ogg", ".opus"],
+  "application/ogg": [".ogg", ".opus"],
+  "audio/opus": [".opus"],
+  "audio/mp4": [".m4a"],
+  "audio/x-m4a": [".m4a"],
+  "audio/aac": [".m4a"],
+  "audio/webm": [".webm"],
+};
+
+const PASTED_EXT_BY_MIME: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/avif": ".avif",
+  "application/pdf": ".pdf",
+};
+
 interface DropzoneAreaProps {
   acceptAttr: string;
   acceptedExtensions: string[];
@@ -45,21 +83,9 @@ export function DropzoneArea({
       for (const file of fileList) {
         const ext = getFileExtension(file.name);
         const extMatch = ext !== "" && normalizedExts.includes(ext);
-        const mimeMatch =
-          (file.type === "application/pdf" && normalizedExts.includes(".pdf")) ||
-          (file.type === "image/jpeg" &&
-            (normalizedExts.includes(".jpg") || normalizedExts.includes(".jpeg"))) ||
-          (file.type === "image/png" && normalizedExts.includes(".png")) ||
-          (file.type === "image/webp" && normalizedExts.includes(".webp")) ||
-          (file.type === "image/avif" && normalizedExts.includes(".avif")) ||
-          ((file.type === "image/heic" || file.type === "image/heif") &&
-            (normalizedExts.includes(".heic") || normalizedExts.includes(".heif"))) ||
-          (file.type.startsWith("video/") &&
-            (normalizedExts.includes(".mp4") || normalizedExts.includes(".webm"))) ||
-          (file.type.startsWith("audio/") &&
-            (normalizedExts.includes(".mp3") ||
-              normalizedExts.includes(".wav") ||
-              normalizedExts.includes(".ogg")));
+        const normalizedMime = file.type.split(";")[0].trim().toLowerCase();
+        const mappedExts = MIME_TO_EXTENSIONS[normalizedMime] ?? [];
+        const mimeMatch = mappedExts.some((candidate) => normalizedExts.includes(candidate));
 
         if (extMatch || mimeMatch) {
           accepted.push(file);
@@ -107,18 +133,14 @@ export function DropzoneArea({
         if (item.kind === "file") {
           const blob = item.getAsFile();
           if (blob) {
-            const ext =
-              blob.type === "image/jpeg"
-                ? ".jpg"
-                : blob.type === "image/webp"
-                  ? ".webp"
-                  : blob.type === "image/avif"
-                    ? ".avif"
-                    : ".png";
+            const normalizedMime = blob.type.split(";")[0].trim().toLowerCase();
+            const ext = PASTED_EXT_BY_MIME[normalizedMime] ?? "";
             const named =
               blob.name && blob.name !== "image.png"
                 ? blob
-                : new File([blob], `colado-${Date.now()}${ext}`, { type: blob.type || "image/png" });
+                : new File([blob], `colado-${Date.now()}${ext}`, {
+                    type: blob.type || "application/octet-stream",
+                  });
             pastedFiles.push(named);
           }
         }

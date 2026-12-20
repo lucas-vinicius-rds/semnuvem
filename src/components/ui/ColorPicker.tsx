@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Pipette } from "lucide-react";
 import { hexToRgb, hsvToRgb, normalizeHex, rgbToHex, rgbToHsv, type HSV } from "@/lib/color";
@@ -35,6 +42,10 @@ interface EyeDropperConstructor {
   new (): { open: () => Promise<EyeDropperResult> };
 }
 
+const subscribeNoop = () => () => {};
+const getEyeDropperSupport = () => typeof window !== "undefined" && "EyeDropper" in window;
+const getServerEyeDropperSupport = () => false;
+
 function ColorPickerPanel({
   value,
   onChange,
@@ -47,37 +58,36 @@ function ColorPickerPanel({
   disabled?: boolean;
 }) {
   const normalized = normalizeHex(value);
+  const [prevNormalized, setPrevNormalized] = useState(normalized);
   const [hsv, setHsv] = useState<HSV>(() => rgbToHsv(hexToRgb(normalized)));
-  const [hexInput, setHexInput] = useState(normalized);
-  const [hasEyeDropper, setHasEyeDropper] = useState(false);
+  const [editingHex, setEditingHex] = useState<string | null>(null);
+  const hasEyeDropper = useSyncExternalStore(
+    subscribeNoop,
+    getEyeDropperSupport,
+    getServerEyeDropperSupport
+  );
 
   const svRef = useRef<HTMLDivElement>(null);
   const hueRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef<"sv" | "hue" | null>(null);
 
-  useEffect(() => {
-    setHasEyeDropper(typeof window !== "undefined" && "EyeDropper" in window);
-  }, []);
-
-  // Sync external value updates when not actively dragging
-  useEffect(() => {
-    const nextNorm = normalizeHex(value);
-    setHexInput(nextNorm);
-    if (!draggingRef.current) {
-      const nextHsv = rgbToHsv(hexToRgb(nextNorm));
-      setHsv((prev) => ({
-        h: nextHsv.s === 0 ? prev.h : nextHsv.h,
-        s: nextHsv.s,
-        v: nextHsv.v,
-      }));
-    }
-  }, [value]);
+  if (normalized !== prevNormalized) {
+    setPrevNormalized(normalized);
+    setEditingHex(null);
+    const nextHsv = rgbToHsv(hexToRgb(normalized));
+    setHsv((prev) => ({
+      h: nextHsv.s === 0 ? prev.h : nextHsv.h,
+      s: nextHsv.s,
+      v: nextHsv.v,
+    }));
+  }
 
   const emitHsv = useCallback(
     (next: HSV) => {
       setHsv(next);
       const hex = rgbToHex(hsvToRgb(next));
-      setHexInput(hex);
+      setPrevNormalized(hex);
+      setEditingHex(null);
       onChange(hex);
     },
     [onChange]
@@ -112,7 +122,8 @@ function ColorPickerPanel({
       const res = await eyeDropper.open();
       if (res?.sRGBHex) {
         const picked = normalizeHex(res.sRGBHex);
-        setHexInput(picked);
+        setPrevNormalized(picked);
+        setEditingHex(null);
         setHsv(rgbToHsv(hexToRgb(picked)));
         onChange(picked);
       }
@@ -199,17 +210,18 @@ function ColorPickerPanel({
         <div className="relative flex-1">
           <input
             type="text"
-            value={hexInput}
+            value={editingHex ?? normalized}
             onChange={(e) => {
               const raw = e.target.value;
-              setHexInput(raw);
+              setEditingHex(raw);
               if (/^#?[0-9a-fA-F]{6}$/.test(raw.trim())) {
                 const valid = normalizeHex(raw);
+                setPrevNormalized(valid);
                 setHsv(rgbToHsv(hexToRgb(valid)));
                 onChange(valid);
               }
             }}
-            onBlur={() => setHexInput(normalized)}
+            onBlur={() => setEditingHex(null)}
             spellCheck={false}
             maxLength={7}
             aria-label="Código hexadecimal da cor"
@@ -239,7 +251,8 @@ function ColorPickerPanel({
               key={swatch}
               type="button"
               onClick={() => {
-                setHexInput(normSwatch);
+                setPrevNormalized(normSwatch);
+                setEditingHex(null);
                 setHsv(rgbToHsv(hexToRgb(normSwatch)));
                 onChange(normSwatch);
               }}
@@ -315,10 +328,7 @@ export function ColorPicker({
   }, [align]);
 
   useLayoutEffect(() => {
-    if (!open || inline) {
-      setPopoverPos(null);
-      return;
-    }
+    if (!open || inline) return;
     updatePosition();
     const raf = window.requestAnimationFrame(updatePosition);
     window.addEventListener("resize", updatePosition);

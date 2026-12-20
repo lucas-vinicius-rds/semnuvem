@@ -27,11 +27,12 @@ export function useObjectUrls() {
   }, []);
 
   useEffect(() => {
+    const urls = urlsRef.current;
     return () => {
-      for (const url of urlsRef.current) {
+      for (const url of urls) {
         URL.revokeObjectURL(url);
       }
-      urlsRef.current.clear();
+      urls.clear();
     };
   }, []);
 

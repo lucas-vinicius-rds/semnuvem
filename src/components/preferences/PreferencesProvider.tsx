@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   DEFAULT_PREFERENCES,
@@ -44,15 +45,20 @@ interface PreferencesContextValue {
   resetPreferences: () => void;
 }
 
+const subscribeNoop = () => () => {};
+const getClientTrue = () => true;
+const getServerFalse = () => false;
+
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useState<UserPreferences>(DEFAULT_PREFERENCES);
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeNoop, getClientTrue, getServerFalse);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [wallpaperUrl, setWallpaperUrl] = useState<string | null>(null);
   const [wallpaperLoading, setWallpaperLoading] = useState(false);
   const wallpaperUrlRef = useRef<string | null>(null);
+  const storageLoadedRef = useRef(false);
 
   const replaceWallpaperUrl = useCallback((nextUrl: string | null) => {
     if (wallpaperUrlRef.current) {
@@ -73,13 +79,18 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
 
   // Hydrate from localStorage + IndexedDB on mount
   useEffect(() => {
-    const loaded = loadPreferences();
-    setPrefs(loaded);
-    applyPreferencesToDocument(loaded);
-    setHydrated(true);
-    void refreshWallpaperFromDb();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const loaded = loadPreferences();
+      storageLoadedRef.current = true;
+      setPrefs(loaded);
+      applyPreferencesToDocument(loaded);
+      void refreshWallpaperFromDb();
+    });
 
     return () => {
+      cancelled = true;
       if (wallpaperUrlRef.current) {
         URL.revokeObjectURL(wallpaperUrlRef.current);
         wallpaperUrlRef.current = null;
@@ -89,7 +100,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
 
   // Sync DOM attributes + localStorage whenever prefs change after hydration
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !storageLoadedRef.current) return;
     applyPreferencesToDocument(prefs);
     savePreferences(prefs);
   }, [prefs, hydrated]);
@@ -141,18 +152,32 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const updatePrefs = useCallback((patch: Partial<UserPreferences>) => {
-    setPrefs((prev) => sanitizePreferences({ ...prev, ...patch }));
+  const commitPrefs = useCallback((updater: (prev: UserPreferences) => UserPreferences) => {
+    setPrefs((prev) => {
+      const base = storageLoadedRef.current ? prev : loadPreferences();
+      storageLoadedRef.current = true;
+      return updater(base);
+    });
   }, []);
 
-  const updateWallpaperPrefs = useCallback((patch: Partial<WallpaperPreferences>) => {
-    setPrefs((prev) =>
-      sanitizePreferences({
-        ...prev,
-        wallpaper: { ...prev.wallpaper, ...patch },
-      })
-    );
-  }, []);
+  const updatePrefs = useCallback(
+    (patch: Partial<UserPreferences>) => {
+      commitPrefs((prev) => sanitizePreferences({ ...prev, ...patch }));
+    },
+    [commitPrefs]
+  );
+
+  const updateWallpaperPrefs = useCallback(
+    (patch: Partial<WallpaperPreferences>) => {
+      commitPrefs((prev) =>
+        sanitizePreferences({
+          ...prev,
+          wallpaper: { ...prev.wallpaper, ...patch },
+        })
+      );
+    },
+    [commitPrefs]
+  );
 
   const setWallpaperFile = useCallback(
     async (file: File) => {
@@ -160,7 +185,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       try {
         const saved = await saveWallpaperToDb(file);
         replaceWallpaperUrl(URL.createObjectURL(saved.blob));
-        setPrefs((prev) =>
+        commitPrefs((prev) =>
           sanitizePreferences({
             ...prev,
             wallpaper: {
@@ -175,13 +200,13 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         setWallpaperLoading(false);
       }
     },
-    [replaceWallpaperUrl]
+    [commitPrefs, replaceWallpaperUrl]
   );
 
   const removeWallpaper = useCallback(async () => {
     await clearWallpaperFromDb();
     replaceWallpaperUrl(null);
-    setPrefs((prev) =>
+    commitPrefs((prev) =>
       sanitizePreferences({
         ...prev,
         wallpaper: {
@@ -192,45 +217,52 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         },
       })
     );
-  }, [replaceWallpaperUrl]);
+  }, [commitPrefs, replaceWallpaperUrl]);
 
   const updateToolDefaults = useCallback(
     (patch: Partial<UserPreferences["toolDefaults"]>) => {
-      setPrefs((prev) =>
+      commitPrefs((prev) =>
         sanitizePreferences({
           ...prev,
           toolDefaults: { ...prev.toolDefaults, ...patch },
         })
       );
     },
-    []
+    [commitPrefs]
   );
 
-  const togglePinnedTool = useCallback((toolId: ToolId) => {
-    setPrefs((prev) => {
-      const exists = prev.pinnedTools.includes(toolId);
-      const pinnedTools = exists
-        ? prev.pinnedTools.filter((id) => id !== toolId)
-        : [toolId, ...prev.pinnedTools];
-      return { ...prev, pinnedTools };
-    });
-  }, []);
+  const togglePinnedTool = useCallback(
+    (toolId: ToolId) => {
+      commitPrefs((prev) => {
+        const exists = prev.pinnedTools.includes(toolId);
+        const pinnedTools = exists
+          ? prev.pinnedTools.filter((id) => id !== toolId)
+          : [toolId, ...prev.pinnedTools];
+        return { ...prev, pinnedTools };
+      });
+    },
+    [commitPrefs]
+  );
 
-  const recordRecentTool = useCallback((toolId: ToolId) => {
-    setPrefs((prev) => {
-      if (prev.recentTools[0] === toolId) return prev;
-      const recentTools = [toolId, ...prev.recentTools.filter((id) => id !== toolId)].slice(0, 4);
-      return { ...prev, recentTools };
-    });
-  }, []);
+  const recordRecentTool = useCallback(
+    (toolId: ToolId) => {
+      commitPrefs((prev) => {
+        if (prev.recentTools[0] === toolId) return prev;
+        const recentTools = [toolId, ...prev.recentTools.filter((id) => id !== toolId)].slice(0, 4);
+        return { ...prev, recentTools };
+      });
+    },
+    [commitPrefs]
+  );
 
   const clearRecentTools = useCallback(() => {
-    setPrefs((prev) => ({ ...prev, recentTools: [] }));
-  }, []);
+    commitPrefs((prev) => ({ ...prev, recentTools: [] }));
+  }, [commitPrefs]);
 
   const resetPreferences = useCallback(() => {
     void clearWallpaperFromDb();
     replaceWallpaperUrl(null);
+    storageLoadedRef.current = true;
     const fresh: UserPreferences = {
       ...DEFAULT_PREFERENCES,
       wallpaper: { ...DEFAULT_PREFERENCES.wallpaper },

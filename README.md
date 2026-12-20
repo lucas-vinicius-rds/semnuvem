@@ -7,6 +7,7 @@ Canivete suíço de mídia e documentos que roda **100% no navegador** — sem u
 - **Juntar PDFs** (`/pdf/juntar`) — combinar múltiplos PDFs com reordenação e miniaturas expansíveis das páginas.
 - **Organizar e Dividir PDF** (`/pdf/organizar`) — miniaturas locais via Web Worker (`pdfjs-dist`), girar, reordenar, excluir, extrair páginas e renomeação opcional.
 - **Imagens para PDF** (`/pdf/imagens-para-pdf`) — converter JPG, PNG, WebP e HEIC em PDF com prévia ao vivo da folha, rotação 90°, orientação e margens.
+- **Conversor de PDF & Markdown** (`/pdf/converter`) — converter PDF para DOCX (Word), PNG, JPG, WebP, TXT, Markdown ou HTML, e gerar PDFs vetoriais a partir de Markdown.
 - **Conversor de Imagens em Lote** (`/imagem/converter`) — conversão entre PNG, JPG, WebP, AVIF e entrada HEIC (iPhone) com seletor de cores HSV e `.zip`.
 - **Compressor Inteligente** (`/imagem/comprimir`) — compressão via Web Worker com comparador **Antes / Depois** e modo **Pixelado (`144p`)**.
 - **Removedor de Fundo com IA** (`/ia/remover-fundo`) — `@imgly/background-removal` local com cache do modelo, comparador Antes/Depois e fundo transparente ou cor sólida.
@@ -25,9 +26,12 @@ O painel **Personalizar** (header ou `Ctrl + ,`) salva localmente no navegador (
 ## Scripts
 
 ```bash
-npm run dev        # Servidor de desenvolvimento
-npm run typecheck  # Verificação TypeScript
-npm run build      # Exportação estática completa em ./out
+npm run dev          # Servidor de desenvolvimento
+npm run lint         # ESLint (flat config Next.js + TypeScript)
+npm run typecheck    # Verificação TypeScript
+npm test             # Suíte unitária e de motores (tests/unit.test.mjs)
+npm run build        # Exportação estática completa em ./out
+npm run test:export  # Verifica HTML, workers, PWA manifest/SW e assets em ./out
 ```
 
 ## Como adicionar uma nova ferramenta

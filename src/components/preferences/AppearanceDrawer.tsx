@@ -3,19 +3,24 @@
 import React, { useEffect, useRef } from "react";
 import {
   Check,
+  Download,
+  HardDrive,
   ImagePlus,
   Loader2,
   Monitor,
   Moon,
   Palette,
+  RefreshCw,
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
   Sun,
   Trash2,
+  Wifi,
   X,
 } from "lucide-react";
 import { ptBR } from "@/i18n/pt-BR";
+import { formatBytes } from "@/lib/format";
 import {
   ACCENT_PRESETS,
   type AccentMode,
@@ -26,6 +31,7 @@ import {
   type ThemeMode,
 } from "@/lib/preferences";
 import { ColorPicker } from "@/components/ui/ColorPicker";
+import { usePwa } from "@/components/pwa/PwaProvider";
 import { usePreferences } from "./PreferencesProvider";
 
 const FREE_ACCENT_SWATCHES = [
@@ -56,15 +62,75 @@ export function AppearanceDrawer() {
     resetPreferences,
   } = usePreferences();
 
+  const {
+    swStatus,
+    canInstall,
+    isStandalone,
+    updateAvailable,
+    warmingOffline,
+    warmMessage,
+    cacheReport,
+    cacheBusy,
+    promptInstall,
+    applyUpdate,
+    warmAllToolsOffline,
+    refreshCacheReport,
+    clearLocalCaches,
+  } = usePwa();
+
   const wallpaperInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!drawerOpen) return;
+    void refreshCacheReport();
+  }, [drawerOpen, refreshCacheReport]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPaddingRight = body.style.paddingRight;
+
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setDrawerOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.overflow = prevBodyOverflow;
+      body.style.paddingRight = prevBodyPaddingRight;
+      window.removeEventListener("keydown", onKeyDown);
+      if (scrollY > 0) {
+        window.scrollTo({ top: scrollY, behavior: "instant" as ScrollBehavior });
+      }
+    };
   }, [drawerOpen, setDrawerOpen]);
 
   if (!drawerOpen) return null;
@@ -113,7 +179,7 @@ export function AppearanceDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end"
+      className="fixed inset-0 z-50 flex justify-end overscroll-none"
       role="dialog"
       aria-modal="true"
       aria-label={t.title}
@@ -146,7 +212,7 @@ export function AppearanceDrawer() {
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">
           {/* Persistence pill */}
           <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--fg-muted)]">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -587,6 +653,133 @@ export function AppearanceDrawer() {
                     );
                   })}
                 </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Offline PWA & Local Cache */}
+          <section className="space-y-3 border-t border-[var(--border)] pt-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
+                <HardDrive className="h-3.5 w-3.5" />
+                <span>App Offline & Cache Local</span>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                  swStatus === "ready"
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : "bg-[var(--bg-subtle)] text-[var(--fg-muted)]"
+                }`}
+              >
+                <Wifi className="h-3 w-3" />
+                {isStandalone
+                  ? "App instalado"
+                  : swStatus === "ready"
+                  ? "Pronto offline"
+                  : swStatus === "dev-skipped"
+                  ? "Ativo em produção"
+                  : swStatus === "registering"
+                  ? "Registrando..."
+                  : "Offline indisponível"}
+              </span>
+            </div>
+
+            <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-elevated)] p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[var(--fg-muted)]">Armazenamento estimado do site</span>
+                <span className="font-mono font-semibold text-[var(--fg)]">
+                  {cacheReport?.usageBytes != null ? formatBytes(cacheReport.usageBytes) : "—"}
+                </span>
+              </div>
+
+              {cacheReport && (
+                <div className="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                  <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5">
+                    <div className="font-mono font-semibold text-[var(--fg)]">
+                      {cacheReport.summary.appEntries}
+                    </div>
+                    <div className="text-[10px] text-[var(--fg-muted)]">Páginas/App</div>
+                  </div>
+                  <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5">
+                    <div className="font-mono font-semibold text-[var(--fg)]">
+                      {cacheReport.summary.mediaEntries}
+                    </div>
+                    <div className="text-[10px] text-[var(--fg-muted)]">FFmpeg/Mídia</div>
+                  </div>
+                  <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5">
+                    <div className="font-mono font-semibold text-[var(--fg)]">
+                      {cacheReport.summary.aiEntries}
+                    </div>
+                    <div className="text-[10px] text-[var(--fg-muted)]">Modelos IA</div>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={() => void promptInstall()}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:opacity-95"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Instalar app (PWA)</span>
+                  </button>
+                )}
+
+                {updateAvailable && (
+                  <button
+                    type="button"
+                    onClick={applyUpdate}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>Atualizar versão</span>
+                  </button>
+                )}
+
+                {swStatus === "ready" && (
+                  <button
+                    type="button"
+                    disabled={warmingOffline}
+                    onClick={warmAllToolsOffline}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-60"
+                  >
+                    {warmingOffline ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    )}
+                    <span>Salvar todas as ferramentas para uso offline</span>
+                  </button>
+                )}
+              </div>
+
+              {warmMessage && (
+                <p className="text-[11px] leading-relaxed text-[var(--fg-muted)]">
+                  {warmMessage}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5">
+                <button
+                  type="button"
+                  disabled={cacheBusy}
+                  onClick={() => void clearLocalCaches("ai-media")}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--fg-muted)] transition hover:text-[var(--fg)] disabled:opacity-50"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  <span>Limpar modelos IA/Mídia</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={cacheBusy}
+                  onClick={() => void clearLocalCaches("all")}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 transition hover:text-rose-500 disabled:opacity-50 dark:text-rose-400"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  <span>Limpar todo cache</span>
+                </button>
               </div>
             </div>
           </section>

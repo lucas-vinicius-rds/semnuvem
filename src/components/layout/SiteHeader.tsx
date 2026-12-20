@@ -6,9 +6,11 @@ import { Layers, Moon, Palette, ShieldCheck, Sun } from "lucide-react";
 import { ptBR } from "@/i18n/pt-BR";
 import { resolveDarkMode } from "@/lib/preferences";
 import { usePreferences } from "@/components/preferences/PreferencesProvider";
+import { usePwa } from "@/components/pwa/PwaProvider";
 
 export function SiteHeader() {
   const { prefs, hydrated, setDrawerOpen, updatePrefs } = usePreferences();
+  const { updateAvailable } = usePwa();
 
   const toggleQuickTheme = () => {
     const currentlyDark = resolveDarkMode(prefs.theme);
@@ -57,10 +59,16 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="relative inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <Palette className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>{ptBR.nav.customize}</span>
+            {updateAvailable && (
+              <span
+                title="Nova versão offline disponível"
+                className="h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-elevated)]"
+              />
+            )}
           </button>
         </div>
       </div>

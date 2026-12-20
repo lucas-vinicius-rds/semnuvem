@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Eraser, HardDriveDownload, Loader2, Sparkles } from "lucide-react";
 import { getToolById } from "@/registry/tools";
 import { ToolShell } from "@/components/tool-kit/ToolShell";
@@ -59,6 +59,10 @@ export function RemoveBackgroundTool() {
   const [outputFormat, setOutputFormat] = useState<BgOutputFormat>("png");
 
   const [items, setItems] = useState<BgRemovalEntry[]>([]);
+  const itemsRef = useRef<BgRemovalEntry[]>(items);
+  itemsRef.current = items;
+  const exportConfigRef = useRef({ bgMode, solidColor, outputFormat });
+  exportConfigRef.current = { bgMode, solidColor, outputFormat };
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [statusInfo, setStatusInfo] = useState<BgRemovalProgress | null>(null);
@@ -77,9 +81,9 @@ export function RemoveBackgroundTool() {
     [createUrl]
   );
 
-  // Re-composite already cut-out items instantaneously when background color or output format changes
+  // Re-composite already cut-out items (debounced so dragging the color picker doesn't flood canvas work)
   useEffect(() => {
-    const doneItems = items.filter((i) => i.status === "done" && i.cutoutPngBlob);
+    const doneItems = itemsRef.current.filter((i) => i.status === "done" && i.cutoutPngBlob);
     if (doneItems.length === 0) return;
 
     let cancelled = false;
@@ -87,37 +91,49 @@ export function RemoveBackgroundTool() {
       bgMode === "transparent" && outputFormat === "jpeg" ? "png" : outputFormat;
     const effectiveBg = bgMode === "solid" ? solidColor : null;
 
-    Promise.all(
-      doneItems.map(async (entry) => {
-        const res = await exportCutoutBlob(entry.cutoutPngBlob!, entry.file.name, {
-          backgroundColor: effectiveBg,
-          format: effectiveFormat,
-        });
-        return { id: entry.id, ...res };
-      })
-    ).then((updated) => {
-      if (cancelled) return;
-      const byId = new Map(updated.map((u) => [u.id, u]));
-      setItems((prev) =>
-        prev.map((item) => {
-          const match = byId.get(item.id);
-          if (!match) return item;
-          if (item.exportUrl) revokeUrl(item.exportUrl);
-          return {
-            ...item,
-            exportBlob: match.blob,
-            exportUrl: createUrl(match.blob),
-            outputName: match.outputName,
-          };
+    const timer = window.setTimeout(() => {
+      const snapshot = itemsRef.current.filter((i) => i.status === "done" && i.cutoutPngBlob);
+      if (snapshot.length === 0) return;
+
+      Promise.all(
+        snapshot.map(async (entry) => {
+          const res = await exportCutoutBlob(entry.cutoutPngBlob!, entry.file.name, {
+            backgroundColor: effectiveBg,
+            format: effectiveFormat,
+          });
+          return { id: entry.id, ...res };
         })
-      );
-    });
+      ).then((updated) => {
+        if (cancelled) return;
+        const staleUrls: string[] = [];
+        const byId = new Map(
+          updated.map((u) => {
+            const prevItem = itemsRef.current.find((item) => item.id === u.id);
+            if (prevItem?.exportUrl) staleUrls.push(prevItem.exportUrl);
+            return [u.id, { ...u, exportUrl: createUrl(u.blob) }];
+          })
+        );
+        setItems((prev) =>
+          prev.map((item) => {
+            const match = byId.get(item.id);
+            if (!match) return item;
+            return {
+              ...item,
+              exportBlob: match.blob,
+              exportUrl: match.exportUrl,
+              outputName: match.outputName,
+            };
+          })
+        );
+        staleUrls.forEach((url) => revokeUrl(url));
+      });
+    }, 120);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bgMode, solidColor, outputFormat]);
+  }, [bgMode, solidColor, outputFormat, createUrl, revokeUrl]);
 
   const handleProcessPending = async (reprocessAll = false) => {
     const targets = reprocessAll
@@ -126,9 +142,6 @@ export function RemoveBackgroundTool() {
     if (targets.length === 0 || isProcessing) return;
 
     setIsProcessing(true);
-    const effectiveBg = bgMode === "solid" ? solidColor : null;
-    const effectiveFormat: BgOutputFormat =
-      bgMode === "transparent" && outputFormat === "jpeg" ? "png" : outputFormat;
 
     for (let idx = 0; idx < targets.length; idx++) {
       const entry = targets[idx];
@@ -143,16 +156,22 @@ export function RemoveBackgroundTool() {
           setStatusInfo(info);
         });
 
+        const { bgMode: curBgMode, solidColor: curColor, outputFormat: curFmt } =
+          exportConfigRef.current;
+        const effectiveBg = curBgMode === "solid" ? curColor : null;
+        const effectiveFormat: BgOutputFormat =
+          curBgMode === "transparent" && curFmt === "jpeg" ? "png" : curFmt;
+
         const exported = await exportCutoutBlob(cutoutPng, entry.file.name, {
           backgroundColor: effectiveBg,
           format: effectiveFormat,
         });
         const exportUrl = createUrl(exported.blob);
+        const prevUrl = itemsRef.current.find((i) => i.id === entry.id)?.exportUrl;
 
         setItems((prev) =>
           prev.map((item) => {
             if (item.id !== entry.id) return item;
-            if (item.exportUrl) revokeUrl(item.exportUrl);
             return {
               ...item,
               status: "done",
@@ -164,6 +183,7 @@ export function RemoveBackgroundTool() {
             };
           })
         );
+        if (prevUrl) revokeUrl(prevUrl);
         setSelectedId(entry.id);
       } catch (err) {
         setItems((prev) =>
@@ -188,18 +208,16 @@ export function RemoveBackgroundTool() {
   };
 
   const handleRemove = (id: string) => {
-    setItems((prev) => {
-      const target = prev.find((i) => i.id === id);
-      if (target) {
-        revokeUrl(target.originalUrl);
-        revokeUrl(target.exportUrl);
-      }
-      const next = prev.filter((i) => i.id !== id);
-      if (selectedId === id) {
-        setSelectedId(next[0]?.id || null);
-      }
-      return next;
-    });
+    const target = itemsRef.current.find((i) => i.id === id);
+    const next = itemsRef.current.filter((i) => i.id !== id);
+    setItems(next);
+    if (selectedId === id) {
+      setSelectedId(next[0]?.id || null);
+    }
+    if (target) {
+      revokeUrl(target.originalUrl);
+      revokeUrl(target.exportUrl);
+    }
   };
 
   const handleClear = () => {

@@ -92,6 +92,5 @@ export const ptBR = {
   footer: {
     localNote:
       "Todo o processamento ocorre localmente via Web Workers, Canvas API, ONNX e WebAssembly.",
-    roadmapNote: "Fases 1 e 2 ativas (PDF, Imagens, Áudio/Vídeo e IA local)",
   },
 } as const;

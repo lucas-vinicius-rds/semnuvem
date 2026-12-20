@@ -8,7 +8,7 @@ import {
   FileText,
   Film,
   Gauge,
-  Image,
+  Image as ImageIcon,
   Images,
   LayoutGrid,
   Scissors,
@@ -57,7 +57,7 @@ export function CategoryIcon({
     case "FileText":
       return <FileText className={className} />;
     case "Image":
-      return <Image className={className} />;
+      return <ImageIcon className={className} />;
     case "Film":
       return <Film className={className} />;
     case "Sparkles":

@@ -194,6 +194,22 @@ export async function extractAudioToMp3(
   }
 }
 
+const AUDIO_EXTENSIONS = new Set([".mp3", ".wav", ".ogg", ".opus", ".m4a", ".aac", ".flac"]);
+
+const MIME_BY_EXTENSION: Record<string, string> = {
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".opus": "audio/ogg",
+  ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".flac": "audio/flac",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
+  ".mkv": "video/x-matroska",
+};
+
 export async function trimMediaFile(
   file: File,
   options: { startSec: number; endSec: number; preciseReencode: boolean },
@@ -203,11 +219,17 @@ export async function trimMediaFile(
   const ffmpeg = await getFfmpeg(onProgress);
 
   const ext = getFileExtension(file.name) || (file.type.startsWith("audio/") ? ".mp3" : ".mp4");
-  const isAudio =
-    file.type.startsWith("audio/") || [".mp3", ".wav", ".ogg", ".m4a"].includes(ext);
+  const isAudio = file.type.startsWith("audio/") || AUDIO_EXTENSIONS.has(ext);
 
   const inName = `trim-in-${Date.now()}${ext}`;
-  const outExt = isAudio ? (ext === ".wav" ? ".wav" : ".mp3") : ".mp4";
+  // Stream copy (-c copy) must keep the source container so codecs (e.g. AAC in .m4a, VP9 in .webm) remain valid.
+  const outExt = options.preciseReencode
+    ? isAudio
+      ? ext === ".wav"
+        ? ".wav"
+        : ".mp3"
+      : ".mp4"
+    : ext;
   const outName = `trim-out-${Date.now()}${outExt}`;
 
   await ffmpeg.writeFile(inName, await fileToUint8Array(file));
@@ -274,11 +296,7 @@ export async function trimMediaFile(
 
     const data = await ffmpeg.readFile(outName);
     const mimeType =
-      outExt === ".mp3"
-        ? "audio/mpeg"
-        : outExt === ".wav"
-          ? "audio/wav"
-          : "video/mp4";
+      MIME_BY_EXTENSION[outExt] || (isAudio ? "audio/mpeg" : "video/mp4");
     const blob = new Blob([toUint8Array(data)], { type: mimeType });
     const base = sanitizeFilename(stripExtension(file.name), "recorte");
     return { blob, outputName: `${base}-cortado${outExt}`, mimeType };

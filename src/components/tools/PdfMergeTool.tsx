@@ -18,7 +18,7 @@ import { ToolShell } from "@/components/tool-kit/ToolShell";
 import { DropzoneArea } from "@/components/tool-kit/DropzoneArea";
 import { ResultActions } from "@/components/tool-kit/ResultActions";
 import { useObjectUrls } from "@/hooks/useObjectUrls";
-import { getPdfPageCount, mergePdfFiles } from "@/engines/pdf/mergePdfs";
+import { mergePdfFiles } from "@/engines/pdf/mergePdfs";
 import { renderPdfThumbnails } from "@/engines/pdf/organizePdf";
 import { formatBytes, sanitizeFilename } from "@/lib/format";
 
@@ -64,23 +64,19 @@ export function PdfMergeTool() {
 
       setItems((prev) => [...prev, ...added]);
 
-      // Lazily read page count + render page 1 cover thumbnail for immediate visual feedback
+      // Lazily read page count + render page 1 cover thumbnail in a single PDF parse
       added.forEach(async (entry) => {
         try {
-          const count = await getPdfPageCount(entry.file);
-          setItems((prev) =>
-            prev.map((item) => (item.id === entry.id ? { ...item, pageCount: count } : item))
-          );
-
-          await renderPdfThumbnails(
+          const totalPages = await renderPdfThumbnails(
             entry.file,
-            (thumb) => {
+            (thumb, total) => {
               const url = createUrl(thumb.blob);
               setItems((prev) =>
                 prev.map((item) =>
                   item.id === entry.id
                     ? {
                         ...item,
+                        pageCount: total,
                         coverUrl: url,
                         pageThumbs:
                           item.pageThumbs.length > 0
@@ -93,6 +89,14 @@ export function PdfMergeTool() {
             },
             undefined,
             { maxPages: 1, targetWidth: 180 }
+          );
+
+          setItems((prev) =>
+            prev.map((item) =>
+              item.id === entry.id && item.pageCount === null
+                ? { ...item, pageCount: totalPages }
+                : item
+            )
           );
         } catch {
           setItems((prev) =>
