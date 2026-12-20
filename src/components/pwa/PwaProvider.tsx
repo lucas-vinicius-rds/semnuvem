@@ -133,6 +133,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     };
 
     const onSwMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
       const data = event.data;
       if (data && data.type === "WARM_DONE") {
         setWarmingOffline(false);

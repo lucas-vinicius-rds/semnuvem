@@ -65,6 +65,8 @@ async function getTranscriber(
 }
 
 self.addEventListener("message", async (event: MessageEvent<TranscribeRequest>) => {
+  // Dedicated workers receive an empty string origin for same-origin parent messages.
+  if (event.origin !== "" && event.origin !== self.location.origin) return;
   const data = event.data;
   if (!data || data.type !== "transcribe") return;
 
